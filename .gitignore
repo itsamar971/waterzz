@@ -1,0 +1,22 @@
+# Secrets: never commit keys
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+local.properties
+google-services.json
+
+# Node / admin
+node_modules/
+admin/dist/
+
+# Flutter / Android build output
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+.gradle/
+*.iml
+.idea/
