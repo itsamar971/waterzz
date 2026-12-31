@@ -99,7 +99,8 @@ create trigger on_auth_user_created
 create or replace function public.protect_profile_fields()
 returns trigger language plpgsql as $$
 begin
-  if not public.is_admin() then
+  -- auth.uid() is null only for trusted server-side work (SQL editor, service role).
+  if auth.uid() is not null and not public.is_admin() then
     new.role := old.role;
     new.is_blocked := old.is_blocked;
   end if;
@@ -115,7 +116,7 @@ create trigger profiles_protect
 create or replace function public.protect_tanker_fields()
 returns trigger language plpgsql as $$
 begin
-  if not public.is_admin() then
+  if auth.uid() is not null and not public.is_admin() then
     new.registration_no := old.registration_no;
     new.name := old.name;
     new.capacity_litres := old.capacity_litres;
@@ -141,6 +142,7 @@ begin
       (old.status = 'accepted'   and new.status in ('on_the_way', 'cancelled')) or
       (old.status = 'on_the_way' and new.status = 'arrived') or
       (old.status = 'arrived'    and new.status = 'delivered') or
+      auth.uid() is null or
       public.is_admin()
     ) then
       raise exception 'Invalid status change from % to %', old.status, new.status;
