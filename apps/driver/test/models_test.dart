@@ -3,8 +3,13 @@ import 'package:waterzz_driver/models/driver_booking.dart';
 
 void main() {
   DriverBooking b(String status) => DriverBooking(
-        id: '1', pickupAddress: 'x', litres: 1000, amount: 500, scheduledAt: DateTime(2027), status: status,
-      );
+    id: '1',
+    pickupAddress: 'x',
+    litres: 1000,
+    amount: 500,
+    scheduledAt: DateTime(2027),
+    status: status,
+  );
 
   test('Driver moves a booking through each step in order', () {
     expect(b('pending').nextStatus, 'accepted');

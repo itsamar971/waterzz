@@ -1,4 +1,6 @@
+import { isMock } from '../lib/config'
 import { supabase } from '../lib/supabase'
+import { mockBookings, mockTankers } from '../mock/store'
 import type { Booking } from '../types/database'
 
 export interface Summary {
@@ -7,24 +9,32 @@ export interface Summary {
   delivered: number
   cancelled: number
   revenue: number
-  activeTankers: number
+  busyTankers: number
 }
 
 export async function getSummary(): Promise<Summary> {
-  const [bookingsRes, tankersRes] = await Promise.all([
-    supabase.from('bookings').select('status, amount'),
-    supabase.from('tankers').select('status').eq('status', 'busy'),
-  ])
-  if (bookingsRes.error) throw bookingsRes.error
-  if (tankersRes.error) throw tankersRes.error
-  const rows = bookingsRes.data as Pick<Booking, 'status' | 'amount'>[]
+  let rows: Pick<Booking, 'status' | 'amount'>[]
+  let busy: number
+  if (isMock) {
+    rows = mockBookings
+    busy = mockTankers.filter((t) => t.status === 'busy').length
+  } else {
+    const [bookingsRes, tankersRes] = await Promise.all([
+      supabase.from('bookings').select('status, amount'),
+      supabase.from('tankers').select('status').eq('status', 'busy'),
+    ])
+    if (bookingsRes.error) throw bookingsRes.error
+    if (tankersRes.error) throw tankersRes.error
+    rows = bookingsRes.data as Pick<Booking, 'status' | 'amount'>[]
+    busy = tankersRes.data.length
+  }
   return {
     total: rows.length,
     pending: rows.filter((b) => b.status === 'pending').length,
     delivered: rows.filter((b) => b.status === 'delivered').length,
     cancelled: rows.filter((b) => b.status === 'cancelled').length,
     revenue: rows.filter((b) => b.status === 'delivered').reduce((s, b) => s + Number(b.amount), 0),
-    activeTankers: tankersRes.data.length,
+    busyTankers: busy,
   }
 }
 

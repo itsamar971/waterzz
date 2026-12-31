@@ -16,7 +16,7 @@ export function Overview() {
         <StatCard label="Delivered" value={data.delivered} />
         <StatCard label="Cancelled" value={data.cancelled} />
         <StatCard label="Revenue (delivered)" value={`₹ ${data.revenue.toFixed(2)}`} />
-        <StatCard label="Busy tankers" value={data.activeTankers} />
+        <StatCard label="Busy tankers" value={data.busyTankers} />
       </div>
     </div>
   )

@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { isMock } from '../lib/config'
 import { supabase } from '../lib/supabase'
-import { getMyProfile } from '../services/auth'
+import { getMyProfile, mockSession, onMockChange } from '../services/auth'
 import type { Profile } from '../types/database'
 
 interface AuthState {
@@ -18,6 +19,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (isMock) {
+      const refresh = async () => {
+        const id = mockSession()
+        setSession(id ? ({ user: { id } } as unknown as Session) : null)
+        setProfile(await getMyProfile())
+        setLoading(false)
+      }
+      refresh()
+      return onMockChange(refresh)
+    }
+
     const load = async (s: Session | null) => {
       setSession(s)
       if (s) {

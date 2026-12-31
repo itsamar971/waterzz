@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config.dart';
 import '../services/auth_service.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -19,8 +20,10 @@ class LoginScreen extends StatelessWidget {
               Text('Waterzz', style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 8),
               const Text('Book a water tanker near you.', textAlign: TextAlign.center),
+              if (isMock) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Demo mode', style: TextStyle(color: Colors.orange))),
               const SizedBox(height: 32),
               FilledButton.icon(
+                key: const Key('sign-in'),
                 onPressed: () => auth.signInWithGoogle(),
                 icon: const Icon(Icons.login),
                 label: const Text('Continue with Google'),

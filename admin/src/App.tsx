@@ -8,6 +8,7 @@ import { Bookings } from './pages/Bookings'
 import { Tankers } from './pages/Tankers'
 import { Users } from './pages/Users'
 import { Reports } from './pages/Reports'
+import { LiveMap } from './pages/LiveMap'
 
 function Gate() {
   const { session, profile, loading } = useAuth()
@@ -21,6 +22,7 @@ function Gate() {
         <Route path="bookings" element={<Bookings />} />
         <Route path="tankers" element={<Tankers />} />
         <Route path="users" element={<Users />} />
+        <Route path="map" element={<LiveMap />} />
         <Route path="reports" element={<Reports />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

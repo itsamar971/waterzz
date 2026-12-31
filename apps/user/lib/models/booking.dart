@@ -19,6 +19,11 @@ class Booking {
 
   bool get canCancel => status == 'pending';
 
+  Booking withStatus(String newStatus) => Booking(
+        id: id, tankerId: tankerId, pickupAddress: pickupAddress, litres: litres,
+        amount: amount, scheduledAt: scheduledAt, status: newStatus,
+      );
+
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: j['id'] as String,
         tankerId: j['tanker_id'] as String,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/auth_service.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -7,7 +6,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = Supabase.instance.client.auth.currentUser;
+    final auth = AuthService();
+    final avatar = auth.avatarUrl;
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
@@ -15,17 +15,18 @@ class ProfileScreen extends StatelessWidget {
         children: [
           ListTile(
             leading: CircleAvatar(
-              backgroundImage: user?.userMetadata?['avatar_url'] != null ? NetworkImage(user!.userMetadata!['avatar_url'] as String) : null,
-              child: user?.userMetadata?['avatar_url'] == null ? const Icon(Icons.person) : null,
+              backgroundImage: avatar != null ? NetworkImage(avatar) : null,
+              child: avatar == null ? const Icon(Icons.person) : null,
             ),
-            title: Text(user?.userMetadata?['full_name'] as String? ?? 'Customer'),
-            subtitle: Text(user?.email ?? ''),
+            title: Text(auth.fullName ?? 'Customer'),
+            subtitle: Text(auth.email ?? ''),
           ),
           const Divider(),
           ListTile(
+            key: const Key('sign-out'),
             leading: const Icon(Icons.logout),
             title: const Text('Sign out'),
-            onTap: () => AuthService().signOut(),
+            onTap: () => auth.signOut(),
           ),
         ],
       ),

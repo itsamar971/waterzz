@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/booking.dart';
 import '../services/booking_service.dart';
+import 'tracking_screen.dart';
 
 class BookingsScreen extends StatelessWidget {
   const BookingsScreen({super.key});
@@ -24,16 +25,13 @@ class BookingsScreen extends StatelessWidget {
               final b = items[i];
               return Card(
                 child: ListTile(
+                  key: Key('booking-${b.id}'),
                   title: Text(b.pickupAddress),
                   subtitle: Text('${b.litres} L • ₹${b.amount.toStringAsFixed(2)}\n${b.scheduledAt}\nStatus: ${b.status.replaceAll('_', ' ')}'),
                   isThreeLine: true,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TrackingScreen(bookingId: b.id))),
                   trailing: b.canCancel
-                      ? TextButton(
-                          onPressed: () async {
-                            await service.cancel(b.id);
-                          },
-                          child: const Text('Cancel'),
-                        )
+                      ? TextButton(onPressed: () => service.cancel(b.id), child: const Text('Cancel'))
                       : null,
                 ),
               );
